@@ -36,6 +36,7 @@
 #include "config.h"
 #include "ByteString.h"
 #include <openssl/bn.h>
+#include <openssl/evp.h>
 #ifdef WITH_ECC
 #include <openssl/ec.h>
 #endif
@@ -45,6 +46,9 @@
 
 namespace OSSL
 {
+	EVP_PKEY_CTX* newPkeyContext(EVP_PKEY* key, bool preferDefaultProvider, bool publicKeyOnly = false);
+	const char* scosslFallbackProperties();
+
 	// Convert an OpenSSL BIGNUM to a ByteString
 	ByteString bn2ByteString(const BIGNUM* bn);
 

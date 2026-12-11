@@ -24,6 +24,14 @@ PKCS#11 interface, the SoftHSM. SoftHSM is designed to meet the requirements of
 OpenDNSSEC, but can also work together with other cryptographic products
 because of the PKCS#11 interface.
 
+## Fork organization
+
+The `yamian2` fork keeps PKCS#11 and cryptographic backend development here,
+including OpenSSL, SCOSSL, SymCrypt, and PQC support. Network/container
+packaging is maintained separately in
+[quahog-hsm](https://github.com/yamian2/quahog-hsm), which pins this fork and
+the matching [pkcs11-proxy fork](https://github.com/yamian2/pkcs11-proxy).
+
 ## Developers
 
 - Rickard Bellgrim (Knowit Secure AB, www.knowitgroup.com)

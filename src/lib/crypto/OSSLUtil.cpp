@@ -46,6 +46,48 @@
 #include <openssl/asn1.h>
 #include <openssl/evp.h>
 #include <openssl/err.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/provider.h>
+#endif
+
+const char* OSSL::scosslFallbackProperties()
+{
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+	// Optional properties can keep an operation in the key's original provider.
+	return OSSL_PROVIDER_available(NULL, "symcryptprovider") ? "provider=default" : NULL;
+#else
+	return NULL;
+#endif
+}
+
+EVP_PKEY_CTX* OSSL::newPkeyContext(EVP_PKEY* key, bool preferDefaultProvider, bool publicKeyOnly)
+{
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+	const char* properties = preferDefaultProvider ? scosslFallbackProperties() : NULL;
+	if (properties != NULL && publicKeyOnly)
+	{
+		// SCOSSL cannot export a keypair when the key contains only public material.
+		OSSL_PARAM* parameters = NULL;
+		if (EVP_PKEY_todata(key, EVP_PKEY_PUBLIC_KEY, &parameters) <= 0)
+			return NULL;
+		EVP_PKEY_CTX* importContext = EVP_PKEY_CTX_new_from_name(NULL, EVP_PKEY_get0_type_name(key), properties);
+		EVP_PKEY* publicKey = NULL;
+		bool imported = importContext != NULL &&
+			EVP_PKEY_fromdata_init(importContext) > 0 &&
+			EVP_PKEY_fromdata(importContext, &publicKey, EVP_PKEY_PUBLIC_KEY, parameters) > 0;
+		EVP_PKEY_CTX* context = imported ? EVP_PKEY_CTX_new_from_pkey(NULL, publicKey, properties) : NULL;
+		EVP_PKEY_free(publicKey);
+		EVP_PKEY_CTX_free(importContext);
+		OSSL_PARAM_free(parameters);
+		return context;
+	}
+	return EVP_PKEY_CTX_new_from_pkey(NULL, key, properties);
+#else
+	(void)preferDefaultProvider;
+	(void)publicKeyOnly;
+	return EVP_PKEY_CTX_new(key, NULL);
+#endif
+}
 
 #ifdef WITH_ML_DSA
 static const std::map<unsigned long, const char*> mldsaAlgNameFromParameterSet {

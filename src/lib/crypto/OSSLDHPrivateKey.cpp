@@ -373,7 +373,7 @@ void OSSLDHPrivateKey::createOSSLKey()
 
 	BN_CTX_free(bn_ctx);
 
-	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_DH, NULL);
+	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DH", OSSL::scosslFallbackProperties());
 	if (!ctx)
 	{
 		ERROR_MSG("Could not create EVP_PKEY_CTX object");

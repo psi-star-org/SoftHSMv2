@@ -24,6 +24,7 @@
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #include <openssl/err.h>
+#include <openssl/provider.h>
 #include <string.h>
 
 int OSSLMLDSA::OSSL_RANDOM = 0;
@@ -125,6 +126,24 @@ bool OSSLMLDSA::sign(PrivateKey *privateKey, const ByteString &dataToSign,
 		EVP_PKEY_CTX_free(sctx);
 		return false;
 	}
+	// SCOSSL only supports hedged signing; preserve deterministic OpenSSL operations.
+	if (mldsaSignatureParam != NULL &&
+	    mldsaSignatureParam->hedgeType == Hedge::Type::DETERMINISTIC_REQUIRED &&
+	    strcmp(OSSL_PROVIDER_get0_name(EVP_SIGNATURE_get0_provider(sig_alg)), "symcryptprovider") == 0)
+	{
+		EVP_SIGNATURE_free(sig_alg);
+		EVP_PKEY_CTX_free(sctx);
+		sig_alg = EVP_SIGNATURE_fetch(NULL, name, "provider=default");
+		sctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, "provider=default");
+		if (sig_alg == NULL || sctx == NULL)
+		{
+			ERROR_MSG("ML-DSA deterministic provider selection failed (0x%08lX)", ERR_get_error());
+			EVP_SIGNATURE_free(sig_alg);
+			EVP_PKEY_CTX_free(sctx);
+			return false;
+		}
+	}
+
 	int initRv;
 	if (mechanismParam != NULL) {
 		initRv = EVP_PKEY_sign_message_init(sctx, sig_alg, params);

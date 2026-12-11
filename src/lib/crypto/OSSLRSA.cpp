@@ -223,7 +223,7 @@ bool OSSLRSA::sign(PrivateKey* privateKey, const ByteString& dataToSign,
 
 		// Perform the signature operation
 		size_t sigLen = osslKey->getN().size();
-		EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(rsa, NULL);
+		EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(rsa, hash != mgf);
 		if (ctx == NULL)
 		{
 			ERROR_MSG("An error occurred while creating the RSA-PSS signature context");
@@ -278,7 +278,7 @@ bool OSSLRSA::sign(PrivateKey* privateKey, const ByteString& dataToSign,
 
 		// Perform the signature operation
 		EVP_PKEY* rsa = osslKey->getOSSLKey();
-		EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(rsa, NULL);
+		EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(rsa, true);
 		if (ctx == NULL)
 		{
 			ERROR_MSG("An error occurred while creating a raw RSA signature context");
@@ -672,7 +672,7 @@ bool OSSLRSA::signFinal(ByteString& signature)
 	// Perform the signature operation
 	EVP_PKEY* rsa = pk->getOSSLKey();
 
-	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(rsa, NULL);
+	EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(rsa, mechanism == AsymMech::RSA_MD5_PKCS);
 	if (ctx == NULL)
 	{
 		ERROR_MSG("An error occurred while creating RSA signature context");
@@ -838,7 +838,7 @@ bool OSSLRSA::verify(PublicKey* publicKey, const ByteString& originalData,
 			return false;
 		}
 
-		EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(rsa, NULL);
+		EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(rsa, hash != mgf, true);
 		if (ctx == NULL)
 		{
 			ERROR_MSG("An error occurred while creating RSA signature context");
@@ -883,7 +883,7 @@ bool OSSLRSA::verify(PublicKey* publicKey, const ByteString& originalData,
 		OSSLRSAPublicKey* osslKey = (OSSLRSAPublicKey*) publicKey;
 
 		EVP_PKEY* rsa = osslKey->getOSSLKey();
-		EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(rsa, NULL);
+		EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(rsa, true, true);
 		if (ctx == NULL)
 		{
 			ERROR_MSG("An error occurred while creating RSA signature context");
@@ -1278,7 +1278,7 @@ bool OSSLRSA::verifyFinal(const ByteString& signature)
 	}
 	// Perform the verify operation
 
-	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(pk->getOSSLKey(), NULL);
+	EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(pk->getOSSLKey(), mechanism == AsymMech::RSA_MD5_PKCS, true);
 	if (ctx == NULL)
 	{
 		ERROR_MSG("An error occurred while creating RSA signature context");
@@ -1440,7 +1440,7 @@ bool OSSLRSA::encrypt(PublicKey* publicKey, const ByteString& data,
 	// Perform the RSA operation
 	size_t encLen = EVP_PKEY_size(rsa);
 
-	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(rsa, NULL);
+	EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(rsa, osslPadding == RSA_PKCS1_OAEP_PADDING && hash != mgf, true);
 	if (ctx == NULL)
 	{
 		ERROR_MSG("An error occurred while creating RSA encryption context");
@@ -1592,7 +1592,7 @@ bool OSSLRSA::decrypt(PrivateKey* privateKey, const ByteString& encryptedData,
 	// Perform the RSA operation
 	size_t decSize = EVP_PKEY_size(rsa);
 
-	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(rsa, NULL);
+	EVP_PKEY_CTX* ctx = OSSL::newPkeyContext(rsa, osslPadding == RSA_PKCS1_OAEP_PADDING && hash != mgf);
 	if (ctx == NULL)
 	{
 		ERROR_MSG("An error occurred while creating RSA decryption context");

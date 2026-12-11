@@ -17,7 +17,7 @@
 #include "RNG.h"
 #include "AsymmetricKeyPair.h"
 #include "AsymmetricAlgorithm.h"
-#if defined(WITH_ML_DSA) && defined(WITH_ECC)
+#if defined(WITH_SYMCRYPT) && defined(WITH_ML_DSA) && defined(WITH_ECC)
 #include "MLDSAMechanismParam.h"
 #include "CompositeMLDSAUtil.h"
 #include "CompositeMLDSAParameters.h"

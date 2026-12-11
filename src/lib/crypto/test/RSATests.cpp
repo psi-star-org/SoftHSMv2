@@ -359,7 +359,7 @@ void RSATests::testSigningVerifying()
 				CPPUNIT_ASSERT(rsa->verifyUpdate(dataToSign.substr(0, 125)));
 				CPPUNIT_ASSERT(rsa->verifyUpdate(dataToSign.substr(125, 247)));
 				CPPUNIT_ASSERT(rsa->verifyUpdate(dataToSign.substr(125 + 247)));
-				CPPUNIT_ASSERT(rsa->verifyFinal(blockSignature));
+				CPPUNIT_ASSERT_MESSAGE("RSA mechanism " + std::to_string(*m), rsa->verifyFinal(blockSignature));
 
 				// And single-pass verification
 				CPPUNIT_ASSERT(rsa->verify(kp->getPublicKey(), dataToSign, singlePartSignature, *m, mechanismParam));
@@ -708,7 +708,8 @@ void RSATests::testEncryptDecrypt()
 	            CPPUNIT_ASSERT(rng->generateRandom(testData, (*k >> 3) - 2 - hashLen*2));
 				// Encrypt the data
 				ByteString encryptedData;
-				CPPUNIT_ASSERT(rsa->encrypt(kp->getPublicKey(), testData, encryptedData, AsymMech::RSA_PKCS_OAEP, &mechanismParam));
+				CPPUNIT_ASSERT_MESSAGE("OAEP hash " + std::to_string(par->hashAlg) + ", MGF " + std::to_string(par->mgfAlg),
+					rsa->encrypt(kp->getPublicKey(), testData, encryptedData, AsymMech::RSA_PKCS_OAEP, &mechanismParam));
 				// The encrypted data length should equal the modulus length
 				CPPUNIT_ASSERT(encryptedData.size() == (*k >> 3));
 				CPPUNIT_ASSERT(encryptedData != testData);

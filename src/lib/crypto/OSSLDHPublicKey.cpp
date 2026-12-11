@@ -239,7 +239,7 @@ void OSSLDHPublicKey::createOSSLKey()
 	BIGNUM* bn_g = OSSL::byteString2bn(g);
 	BIGNUM* bn_pub_key = OSSL::byteString2bn(y);
 
-	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_DH, NULL);
+	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DH", OSSL::scosslFallbackProperties());
 	if (!ctx)
 	{
 		ERROR_MSG("Could not create EVP_PKEY_CTX object");

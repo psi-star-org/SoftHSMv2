@@ -37,7 +37,7 @@ if test "$RUNNER_OS" = "Windows" ; then
 	done
 else
 	if ! D=$(cd ../../../lib/.libs/ 2>/dev/null && pwd) ; then
-		D=
+		D=$(cd ../../../lib/ 2>/dev/null && pwd)
 	fi
 fi
 

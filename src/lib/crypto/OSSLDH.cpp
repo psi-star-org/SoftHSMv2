@@ -190,7 +190,8 @@ bool OSSLDH::generateKeyPair(AsymmetricKeyPair** ppKeyPair, AsymmetricParameters
 		return false;
 	}
 #else
-	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_DH, NULL);
+	// Arbitrary PKCS#11 DH groups are not supported by every provider.
+	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new_from_name(NULL, "DH", OSSL::scosslFallbackProperties());
 	if (!ctx)
 	{
 		ERROR_MSG("Failed to create EVP_PKEY_CTX");
@@ -247,7 +248,7 @@ bool OSSLDH::generateKeyPair(AsymmetricKeyPair** ppKeyPair, AsymmetricParameters
 	}
 
 	EVP_PKEY_CTX_free(ctx);
-	ctx = EVP_PKEY_CTX_new(dh, NULL);
+	ctx = OSSL::newPkeyContext(dh, true);
 	if (!ctx)
 	{
 		ERROR_MSG("Failed to create EVP_PKEY_CTX");
@@ -353,7 +354,7 @@ bool OSSLDH::deriveKey(SymmetricKey **ppSymmetricKey, PublicKey* publicKey, Priv
 		return false;
 	}
 
-	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new(priv, NULL);
+	EVP_PKEY_CTX *ctx = OSSL::newPkeyContext(priv, true);
 	if (!ctx)
 	{
 		ERROR_MSG("Failed to create EVP_PKEY_CTX");
@@ -469,7 +470,7 @@ bool OSSLDH::generateParameters(AsymmetricParameters** ppParams, void* parameter
 	const BIGNUM* bn_g = NULL;
 	DH_get0_pqg(dh, &bn_p, NULL, &bn_g);
 #else
-	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_DH, NULL);
+	EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new_from_name(NULL, "DH", OSSL::scosslFallbackProperties());
 	if (!ctx)
 	{
 		ERROR_MSG("Failed to create EVP_PKEY_CTX");
